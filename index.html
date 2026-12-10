@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a09">
+  <link rel="icon" type="image/jpeg" href="icon/photo_2026-12-09_10-56-17.jpg">
+  <link rel="shortcut icon" type="image/jpeg" href="icon/photo_2026-12-09_10-56-17.jpg">
+  <link rel="apple-touch-icon" href="icon/photo_2026-12-09_10-56-17.jpg">
+  <title>NOVA — Создать аккаунт</title>
+  <style>
+    :root { --green:#1d8060; --green-dark:#14563f; --ink:#f7f9f6; --muted:#9da69f; --line:#343936; }
+    * { box-sizing:border-box; }
+    html, body { width:100%; min-height:100%; }
+    body {
+      margin:0; min-width:320px; overflow-x:hidden;
+      font-family:Manrope, Inter, Arial, sans-serif; color:var(--ink);
+      background:
+        radial-gradient(circle at 78% 12%, rgba(75,112,92,.14), transparent 24%),
+        radial-gradient(circle at 12% 85%, rgba(69,109,87,.10), transparent 28%),
+        #080a09;
+    }
+    button, input { font:inherit; }
+    button, a { -webkit-tap-highlight-color:transparent; }
+    a { color:#79c49f; }
+    #snowCanvas { position:fixed; inset:0; z-index:200; width:100%; height:100%; pointer-events:none; }
+    .auth-shell { position:relative; z-index:5; display:grid; grid-template-columns:minmax(0,43%) minmax(0,1fr); min-height:100vh; }
+    .brand-panel {
+      position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column;
+      padding:42px 56px 48px;
+      background:radial-gradient(circle at 78% 15%, rgba(255,255,255,.06), transparent 24%),linear-gradient(145deg,#17382a,#0b1712);
+    }
+    .brand-panel:after {
+      content:"";
+      position:absolute; z-index:-1; inset:0;
+      background:
+        radial-gradient(circle at 78% 15%,rgba(44,98,78,.12),transparent 28%),
+        linear-gradient(135deg,rgba(5,20,16,.18),rgba(5,12,9,.78));
+      pointer-events:none;
+    }
+    .brand { display:flex; align-items:center; gap:10px; width:max-content; color:#fff; text-decoration:none; font-size:23px; font-weight:800; letter-spacing:-1px; }
+    .brand-mark { position:relative; display:grid; place-items:center; width:48px; height:48px; overflow:hidden; border-radius:10px; background:#fff; }
+    .brand-mark img { width:100%; height:100%; display:block; object-fit:cover; }
+    .brand-mark.image-failed img { display:none; }
+    .brand-fallback { display:none; color:#1d8060; font-size:30px; font-weight:800; line-height:1; }
+    .brand-mark.image-failed .brand-fallback { display:block; }
+    .brand-content { position:relative; z-index:2; margin:auto 0; max-width:520px; }
+    .eyebrow { margin:0 0 18px; color:#c9dacd; font-size:12px; font-weight:700; letter-spacing:2.1px; text-transform:uppercase; }
+    .brand-content h1 { margin:0; font-size:clamp(46px,5vw,72px); line-height:1.02; letter-spacing:-4px; }
+    .brand-title-wrap { position:relative; padding-top:42px; }
+    .brand-garland { position:absolute; top:0; left:0; width:min(100%,440px); height:38px; pointer-events:none; }
+    .brand-garland .pine-needle { position:absolute; width:24px; height:8px; border-radius:100% 0 100% 0; background:linear-gradient(180deg,#56865b,#214b34 72%); box-shadow:0 1px 2px rgba(0,0,0,.28); transform:translate(-50%,-50%) rotate(var(--angle)); transform-origin:center; }
+    .brand-garland .pine-light { position:absolute; width:6px; height:6px; border-radius:50%; background:#ffe29a; box-shadow:0 0 4px 2px rgba(255,214,119,.75),0 0 11px 4px rgba(255,190,75,.38); animation:twinkle 1s ease-in-out infinite alternate; animation-delay:var(--delay); }
+    .brand-garland .pine-berry { position:absolute; width:6px; height:6px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#ffb0a1,#c52e32 65%,#751c22); box-shadow:0 1px 3px rgba(0,0,0,.4); }
+    .brand-garland .pine-cone { position:absolute; width:12px; height:18px; border:1px solid rgba(75,42,24,.75); border-radius:50% 50% 45% 45%; background:repeating-linear-gradient(135deg,#9a6337 0 3px,#684126 3px 5px); box-shadow:0 2px 3px rgba(0,0,0,.35); transform:rotate(var(--angle)); }
+    .brand-snow { position:absolute; z-index:1; right:-12px; bottom:-17px; left:-12px; height:27px; pointer-events:none; }
+    .brand-snow:before { content:""; position:absolute; right:0; bottom:0; left:0; height:20px; border-radius:50% 50% 0 0 / 75% 75% 0 0; background:linear-gradient(180deg,rgba(250,255,252,.96),rgba(199,218,208,.88)); box-shadow:0 -2px 12px rgba(230,246,238,.18); transform:scaleY(0); transform-origin:bottom; animation:snow-pile 2.5s ease-out .25s forwards; }
+    .brand-snow span { position:absolute; bottom:8px; left:var(--left); width:var(--size); height:var(--size); border-radius:50%; background:linear-gradient(145deg,#fff,#d5e5dc); box-shadow:0 0 7px rgba(238,250,243,.35); opacity:0; animation:snow-settle 1.8s ease-out var(--delay) forwards; }
+    @keyframes snow-pile { to { transform:scaleY(1); } }
+    @keyframes snow-settle { from { opacity:0; transform:translateY(-24px) scale(.55); } 65% { opacity:1; } to { opacity:1; transform:translateY(0) scale(1); } }
+    .brand-description { max-width:440px; margin:26px 0 34px; color:#d1ddd4; font-size:16px; line-height:1.75; }
+    .mini-profile { display:flex; align-items:center; gap:16px; }
+    .avatars { display:flex; }
+    .avatar { display:grid; place-items:center; width:42px; height:42px; margin-left:-8px; overflow:hidden; border:3px solid #1a4836; border-radius:50%; color:#fff; font-size:12px; font-weight:700; }
+    .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+    .avatar:first-child { margin-left:0; }
+    .avatar:nth-child(1){background:#c49b79}.avatar:nth-child(2){background:#718c79}.avatar:nth-child(3){background:#9c7866}.avatar:nth-child(4){background:#edf2eb;color:#244936}
+    .mini-profile-text { display:flex; flex-direction:column; color:#bed0c4; font-size:12px; }
+    .mini-profile-text strong { color:#fff; font-size:15px; }
+    .decor { position:absolute; width:130px; height:130px; border:1px solid rgba(210,228,215,.12); border-radius:50%; left:-66px; top:39%; }
+    .form-panel { display:grid; place-items:center; min-height:100vh; padding:40px 48px; background:radial-gradient(circle at 50% 0%,rgba(53,75,64,.12),transparent 38%),#111311; }
+    .form-wrap { width:100%; max-width:440px; }
+    .mobile-brand { display:none; }
+    .form-header { position:relative; margin-bottom:24px; }
+    .step { margin:0 0 10px; color:#7f877f; font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; }
+    .form-header h2 { margin:0 0 8px; color:#f7f9f6; font-size:38px; line-height:1.2; letter-spacing:-2px; }
+    .form-header p:last-child { margin:0; color:#9da69f; font-size:14px; }
+    .form-header a { font-weight:700; }
+    .google-button { width:100%; height:52px; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #343936; border-radius:10px; background:#171917; color:#f7f8f4; font-weight:700; cursor:pointer; }
+    .google-button:hover { border-color:#596158; background:#1c201d; }
+    .google-button svg { width:20px; }
+    .divider { display:flex; align-items:center; gap:14px; margin:18px 0; color:#858d86; font-size:12px; }
+    .divider:before,.divider:after { content:""; height:1px; flex:1; background:#343936; }
+    .field { margin-bottom:13px; }
+    .field label { display:block; margin-bottom:7px; font-size:13px; font-weight:700; }
+    .field input { width:100%; height:52px; border:1px solid #343936; border-radius:10px; outline:none; padding:0 15px; background:#171917; color:#f7f9f6; font-weight:500; }
+    .field input::placeholder { color:#747c75; }
+    .field input:focus { border-color:#1d8060; box-shadow:0 0 0 3px rgba(29,128,96,.12); }
+    .field input.invalid { border-color:#c85b54; }
+    .password-wrap { position:relative; }
+    .password-wrap input { padding-right:48px; }
+    .password-toggle { position:absolute; right:8px; top:50%; width:38px; height:38px; transform:translateY(-50%); display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:#9aa29b; cursor:pointer; }
+    .password-toggle svg { width:20px; fill:none; stroke:currentColor; stroke-width:1.5; }
+    .error { display:block; min-height:15px; margin-top:4px; color:#dc8179; font-size:11px; }
+    .checkbox { display:grid; grid-template-columns:18px 1fr; align-items:start; gap:9px; color:#a1a69f; font-size:12px; line-height:1.55; cursor:pointer; }
+    .checkbox input { position:absolute; opacity:0; }
+    .checkmark { display:grid; place-items:center; width:18px; height:18px; margin-top:1px; border:1px solid #596158; border-radius:5px; background:#171917; }
+    .checkmark svg { width:11px; fill:none; stroke:#fff; stroke-width:2; opacity:0; }
+    .checkbox input:checked+.checkmark { border-color:#1d8060; background:#1d8060; }
+    .checkbox input:checked+.checkmark svg { opacity:1; }
+    .submit-button { width:100%; height:54px; display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; border:0; border-radius:10px; background:#1d8060; color:#fff; font-weight:700; cursor:pointer; box-shadow:0 10px 24px rgba(29,128,96,.16); }
+    .submit-button:hover { background:#14563f; }
+    .submit-button svg { width:18px; fill:none; stroke:currentColor; stroke-width:1.7; }
+    .success-message { display:none; margin:12px 0 0; padding:12px; border-radius:8px; background:#1d3429; color:#bce1cc; font-size:13px; text-align:center; }
+    .success-message.visible { display:block; }
+    .success-message[data-state="error"] { background:#3a201f; color:#ffd2ca; }
+    .form-note { margin:13px 0 0; color:#78827a; font-size:10px; line-height:1.55; }
+    .garland { position:fixed; z-index:30; top:-2px; left:-2%; width:104%; height:44px; pointer-events:none; border-top:2px solid rgba(180,196,185,.55); border-radius:0 0 50% 50%; }
+    .garland-light { position:absolute; top:-1px; width:8px; height:13px; border-radius:50%; background:var(--color); box-shadow:0 0 7px var(--color),0 0 16px var(--color); transform:translateY(var(--drop)); animation:twinkle .9s ease-in-out infinite alternate; animation-delay:var(--delay); }
+    @keyframes twinkle { from{opacity:.45} to{opacity:1} }
+    .snow-hud { position:fixed; z-index:40; left:50%; bottom:18px; width:min(300px,calc(100vw - 32px)); display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:rgba(10,12,11,.86); backdrop-filter:blur(10px); transform:translateX(-50%); color:#dbe4dc; font-size:11px; }
+    .snow-hud-ball { flex:0 0 30px; height:30px; border:2px solid #fff; border-radius:50%; background:rgba(255,255,255,.1); }
+    .snow-hud strong { display:block; margin-bottom:7px; }
+    .snow-progress { width:210px; max-width:calc(100vw - 102px); height:4px; border-radius:999px; background:#303630; overflow:hidden; }
+    .snow-progress span { display:block; width:0; height:100%; border-radius:999px; background:linear-gradient(90deg,#a6d8c2,#fff); }
+    .text-garland { position:absolute; left:-8px; top:-22px; width:calc(100% + 16px); height:34px; overflow:visible; pointer-events:none; }
+    .text-garland:before { content:""; position:absolute; left:0; right:0; top:2px; height:12px; border-top:1px solid rgba(181,221,204,.45); border-radius:50%; transform:rotate(-0.5deg); }
+    .text-garland span { position:absolute; top:var(--top); left:var(--left); width:4px; height:var(--length); border-radius:5px; background:linear-gradient(180deg,#f5fff9,var(--bulb)); box-shadow:0 0 5px var(--bulb),0 0 11px var(--bulb); opacity:.82; transform-origin:top; animation:rain-sway 2s ease-in-out infinite alternate; animation-delay:var(--delay); }
+    @keyframes rain-sway { from{opacity:.45;transform:skewX(-3deg) scaleY(.86)} to{opacity:1;transform:skewX(3deg) scaleY(1)} }
+    @media (prefers-reduced-motion:reduce){.brand-garland .pine-light,.brand-snow:before,.brand-snow span{animation:none;opacity:1}.brand-snow:before{transform:scaleY(1)}}
+    @media (max-width:900px){
+      .auth-shell{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+      .brand-panel{min-width:0;padding:28px 22px}
+      .brand-content{min-width:0}
+      .brand-content h1{font-size:clamp(32px,4vw,40px);letter-spacing:-2px}
+      .brand-description{margin:18px 0 22px;font-size:13px}
+      .mini-profile{gap:8px}
+      .avatar{width:34px;height:34px}
+      .form-panel{min-width:0;padding:32px 24px}
+      .form-wrap{min-width:0}
+    }
+    @media (max-width:680px){
+      .auth-shell{display:block}.brand-panel{display:none}.form-panel{min-height:100vh;padding:28px 20px}.form-wrap{max-width:480px}.mobile-brand{display:flex;align-items:center;gap:9px;width:max-content;margin-bottom:32px;color:#f7f9f6;text-decoration:none;font-size:21px;font-weight:800}.mobile-brand .brand-mark{width:44px;height:44px}.form-header h2{font-size:32px}.snow-hud{bottom:10px}
+    }
+  </style>
+  <link rel="stylesheet" href="nova-ui.css">
+</head>
+<body>
+  <div class="nova-loader" id="nova-loader" role="status" aria-label="Загрузка ресурсов NOVA"><div class="nova-loader-content"><span class="nova-loader-spinner" aria-hidden="true"></span><span>Загружаем ресурсы NOVA…</span></div></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+  <div class="snow-hud">
+    <span class="snow-hud-ball"></span>
+    <div><strong id="snowStatus">Нажми и удерживай внизу экрана</strong><div class="snow-progress"><span id="snowProgress"></span></div></div>
+  </div>
+  <main class="auth-shell">
+    <section class="brand-panel">
+      <a class="brand" href="index.html" aria-label="NOVA"><span class="brand-mark"><img src="icon/photo_2026-12-09_10-56-17.jpg" alt=""><span class="brand-fallback" aria-hidden="true">N</span></span><span>NOVA</span></a>
+      <div class="brand-content">
+        <p class="eyebrow">Пространство для новых идей</p>
+        <div class="brand-title-wrap">
+          <div class="brand-garland" id="brandGarland" aria-hidden="true"></div>
+          <h1>Создавайте.<br>Меняйте мир.</h1>
+        </div>
+        <p class="brand-description">Магазин, автосалон, музыка, общение и новые знакомства — всё в одном месте. Создай аккаунт NOVA и исследуй своё пространство.</p>
+        <div class="mini-profile">
+          <div class="avatars">
+            <span class="avatar"><img src="img/photo_2026-10-05_11-51-17.jpg" alt="Участник команды"></span>
+            <span class="avatar"><img src="img/photo_2026-11-27_23-07-15.jpg" alt="Участник команды"></span>
+            <span class="avatar"><img src="img/photo_2026-12-08_23-44-36.jpg" alt="Участник команды"></span>
+            <span class="avatar"><img src="img/photo_2026-12-09_13-06-08.jpg" alt="Участник команды"></span>
+          </div>
+          <div class="mini-profile-text"><strong>5 разделов</strong><span>один аккаунт NOVA</span></div>
+        </div>
+        <div class="brand-snow" id="brandSnow" aria-hidden="true"></div>
+      </div>
+      <div class="decor"></div>
+    </section>
+    <section class="form-panel">
+      <div class="form-wrap">
+        <a class="mobile-brand" href="index.html" aria-label="NOVA"><span class="brand-mark"><img src="icon/photo_2026-12-09_10-56-17.jpg" alt=""><span class="brand-fallback" aria-hidden="true">N</span></span>NOVA</a>
+        <header class="form-header">
+          <div class="text-garland" id="textGarland" aria-hidden="true"></div>
+          <p class="step">Твой мир начинается здесь</p><h2>Создай аккаунт NOVA</h2><p>Уже есть аккаунт? <a href="login.html">Войти</a></p>
+        </header>
+        <button class="google-button" id="googleButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2h-9.6V15.9h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.41z"/><path fill="#34A853" d="M12 22c2.7 0 4.97-.9 6.62-2.36l-3.24-2.54c-.9.6-2.05.96-3.38.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.39 13.93A6 6 0 0 1 6.07 12c0-.67.12-1.32.32-1.93V7.45H3.04A10 10 0 0 0 2 12c0 1.61.38 3.14 1.04 4.55z"/><path fill="#EA4335" d="M12 5.94c1.47 0 2.79.51 3.82 1.5l2.87-2.87A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.45l3.35 2.62C7.18 7.7 9.39 5.94 12 5.94z"/></svg>
+          Продолжить с Google
+        </button>
+        <div class="divider">или</div>
+        <form id="signupForm" novalidate>
+          <div class="field"><label for="name">Имя и фамилия</label><input id="name" name="name" autocomplete="name" placeholder="Например, Анна Иванова" required><span class="error" id="nameError"></span></div>
+          <div class="field"><label for="email">Электронная почта</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="error" id="emailError"></span></div>
+          <div class="field"><label for="password">Пароль</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Минимум 8 символов" required><button class="password-toggle" id="passwordToggle" type="button" aria-label="Показать пароль">◉</button></div><span class="error" id="passwordError"></span></div>
+          <label class="checkbox"><input id="terms" type="checkbox" required><span class="checkmark"><svg viewBox="0 0 12 10"><path d="m1 5 3 3 7-7"/></svg></span><span>Согласен с <a href="#">правилами сервиса</a> и <a href="#">политикой конфиденциальности</a></span></label>
+          <span class="error" id="termsError"></span>
+          <button class="submit-button" type="submit">Создать аккаунт</button>
+        </form>
+        <p class="success-message" id="successMessage" role="status">Аккаунт успешно создан!</p>
+        <p class="form-note" id="auth-mode-note">Локальный демо-режим: для общих аккаунтов и чатов нужно настроить Supabase.</p>
+      </div>
+    </section>
+  </main>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth.js"></script>
+  <script src="nova-settings.js"></script>
+  <script>
+    const garland=document.getElementById("garland");
+    const colors=["#ffcf67","#ef6a67","#73c69e","#64b5f6","#f6f1dc"];
+    for(let i=0;i<30;i++){const el=document.createElement("span");el.className="garland-light";el.style.left=(i*(100/29))+"%";el.style.setProperty("--light-color",colors[i%colors.length]);el.style.setProperty("--drop",(12+Math.sin(i/29*Math.PI)*18)+"px");el.style.setProperty("--speed",(0.8+(i%5)*0.16)+"s");el.style.setProperty("--delay",(i%7*-0.19)+"s");garland.appendChild(el);}
+    const brandSnow=document.getElementById("brandSnow");
+    for(let i=0;i<12;i++){const el=document.createElement("span");el.style.setProperty("--left",(i*100/11)+"%");el.style.setProperty("--size",(5+(i%4)*2)+"px");el.style.setProperty("--delay",(0.3+i*0.16)+"s");brandSnow.appendChild(el);}
+
+    const canvas=document.getElementById("snowCanvas"),ctx=canvas.getContext("2d");
+    const snowSettings=window.NovaSettings.get();
+    const snowAlphaMultiplier=snowSettings.snowBrightness/100;
+    let snowdriftEnabled=snowSettings.snowdrift;
+    window.addEventListener("nova-settings-change",event=>{
+      snowdriftEnabled=event.detail.snowdrift!==false;
+    });
+    document.querySelectorAll(".brand-mark img").forEach(image=>{
+      const showFallback=()=>image.parentElement.classList.add("image-failed");
+      image.addEventListener("error",showFallback,{once:true});
+      if(image.complete&&image.naturalWidth===0)showFallback();
+    });
+    document.querySelectorAll(".avatar img").forEach(image=>{
+      const hideBrokenImage=()=>image.remove();
+      image.addEventListener("error",hideBrokenImage,{once:true});
+      if(image.complete&&image.naturalWidth===0)hideBrokenImage();
+    });
+    let w=0,h=0,dpr=1,flakes=[],drifts=[],pointerX=-100,pointerY=-100,collecting=false,progress=0,stage=0;
+    function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);drifts=Array.from({length:Math.ceil(w/7)+1},()=>4+Math.random()*5);flakes=Array.from({length:Math.min(150,Math.max(60,w/8))},()=>makeFlake(true));}
+    function makeFlake(initial=false){return{x:Math.random()*w,y:initial?Math.random()*h:-10,r:1+Math.random()*2.8,v:.35+Math.random()*1.1,dx:-.35+Math.random()*.7,alpha:.35+Math.random()*.65};}
+    function drawDrifts(){
+      ctx.beginPath();ctx.moveTo(0,h);
+      drifts.forEach((depth,i)=>ctx.lineTo(i*7,h-depth));
+      ctx.lineTo(w,h);ctx.closePath();const g=ctx.createLinearGradient(0,h-14,0,h);g.addColorStop(0,"rgba(255,255,255,.72)");g.addColorStop(1,"rgba(194,213,204,.38)");ctx.fillStyle=g;ctx.fill();
+    }
+    function drawSnowball(){
+      if(progress<=0&&!collecting)return;
+      const r=8+progress*.32,g=ctx.createRadialGradient(pointerX-r*.35,pointerY-r*.35,2,pointerX,pointerY,r);g.addColorStop(0,"#fff");g.addColorStop(1,"#becfc8");ctx.fillStyle=g;ctx.beginPath();ctx.arc(pointerX,pointerY,r,0,Math.PI*2);ctx.fill();
+    }
+    function drawSnowman(){
+      if(stage===0)return;const x=w<680?w*.5:185,base=h-8;
+      const balls=[{r:52,y:base-52,on:stage>=1},{r:40,y:base-132,on:stage>=2},{r:30,y:base-198,on:stage>=3}];
+      balls.forEach(b=>{if(!b.on)return;const g=ctx.createRadialGradient(x-b.r*.35,b.y-b.r*.35,3,x,b.y,b.r);g.addColorStop(0,"#fff");g.addColorStop(1,"#becfc8");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,b.y,b.r,0,Math.PI*2);ctx.fill();});
+      if(stage>=1){ctx.strokeStyle="#6f4a32";ctx.lineWidth=6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x-44,base-120);ctx.lineTo(x-78,base-155);ctx.moveTo(x+44,base-120);ctx.lineTo(x+76,base-154);ctx.stroke();}
+      if(stage>=3){ctx.fillStyle="#202420";ctx.beginPath();ctx.arc(x-10,base-205,3,0,Math.PI*2);ctx.arc(x+10,base-205,3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d99b43";ctx.beginPath();ctx.moveTo(x,base-198);ctx.lineTo(x+24,base-191);ctx.lineTo(x,base-188);ctx.closePath();ctx.fill();}
+    }
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      flakes.forEach(f=>{window.NovaSettings.drawSnowflake(ctx,f.x,f.y,f.r,"rgba(255,255,255,"+(f.alpha*snowAlphaMultiplier)+")");f.y+=f.v;f.x+=f.dx+Math.sin(f.y*.012)*.12;const i=Math.max(0,Math.min(drifts.length-1,Math.floor(f.x/7))),ground=h-drifts[i];if(f.y>=ground){if(drifts[i]<14)drifts[i]+=.018+Math.random()*.018;Object.assign(f,makeFlake());}});
+      if(collecting&&pointerY>h-170){const i=Math.max(0,Math.min(drifts.length-1,Math.floor(pointerX/7)));if(drifts[i]>3)drifts[i]-=.8;progress=Math.min(100,progress+.7);document.getElementById("snowProgress").style.width=progress+"%";document.getElementById("snowStatus").textContent="Лепим снежок — "+Math.round(progress)+"%";if(progress>=100){stage=Math.min(3,stage+1);progress=0;collecting=false;document.getElementById("snowProgress").style.width="0%";document.getElementById("snowStatus").textContent=stage===3?"Снеговик готов!":(stage===1?"Теперь собираем середину":"Теперь собираем голову");}}
+      if(snowdriftEnabled)drawDrifts();drawSnowball();drawSnowman();requestAnimationFrame(draw);
+    }
+    function stopSnowCollection(){if(progress>0&&progress<100){progress=Math.max(0,progress-10);document.getElementById("snowProgress").style.width=progress+"%"}collecting=false}
+    addEventListener("resize",resize);addEventListener("pointermove",e=>{pointerX=e.clientX;pointerY=e.clientY});addEventListener("pointerdown",e=>{pointerX=e.clientX;pointerY=e.clientY;collecting=pointerY>h-170;if(collecting&&e.pointerType==="touch")e.preventDefault()});addEventListener("pointerup",stopSnowCollection);addEventListener("pointercancel",stopSnowCollection);addEventListener("blur",()=>{collecting=false});
+    resize();draw();
+
+    const password=document.getElementById("password");
+    const toggle=document.getElementById("passwordToggle");
+    toggle.addEventListener("click",()=>{
+      const show=password.type==="password";
+      password.type=show?"text":"password";
+      toggle.setAttribute("aria-label",show?"Скрыть пароль":"Показать пароль");
+    });
+
+    const signupForm=document.getElementById("signupForm");
+    const nameInput=document.getElementById("name");
+    const emailInput=document.getElementById("email");
+    const terms=document.getElementById("terms");
+    const successMessage=document.getElementById("successMessage");
+    const googleButton=document.getElementById("googleButton");
+    const authModeNote=document.getElementById("auth-mode-note");
+    if(window.NovaSupabase.configured){
+      authModeNote.textContent="Аккаунт будет создан в Supabase. Если включено подтверждение email, сначала проверь почту.";
+    }
+    googleButton.addEventListener("click",()=>{
+      successMessage.dataset.state="error";
+      successMessage.textContent="Вход через Google подключим после настройки OAuth.";
+      successMessage.classList.add("visible");
+    });
+
+    signupForm.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const fields=[nameInput,emailInput,password];
+      document.querySelectorAll(".error").forEach(element=>{element.textContent=""});
+      fields.forEach(field=>field.classList.remove("invalid"));
+      successMessage.classList.remove("visible");
+      successMessage.removeAttribute("data-state");
+      let valid=true;
+      if(nameInput.value.trim().length<2){
+        nameInput.classList.add("invalid");
+        document.getElementById("nameError").textContent="Введите имя и фамилию";
+        valid=false;
+      }
+      if(!emailInput.validity.valid){
+        emailInput.classList.add("invalid");
+        document.getElementById("emailError").textContent="Введите корректную почту";
+        valid=false;
+      }
+      if(password.value.length<8){
+        password.classList.add("invalid");
+        document.getElementById("passwordError").textContent="Минимум 8 символов";
+        valid=false;
+      }
+      if(!terms.checked){
+        document.getElementById("termsError").textContent="Необходимо принять условия";
+        valid=false;
+      }
+      if(!valid)return;
+
+      try{
+        const registration = await window.NovaAuth.register({
+          name:nameInput.value,
+          email:emailInput.value,
+          password:password.value
+        });
+        if(registration.requiresEmailConfirmation){
+          successMessage.textContent="Проверь почту и подтверди аккаунт, затем войди в NOVA.";
+          successMessage.classList.add("visible");
+          return;
+        }
+        window.location.replace("dashboard.html");
+      }catch(error){
+        successMessage.dataset.state="error";
+        successMessage.textContent=error.message;
+        successMessage.classList.add("visible");
+      }
+    });
+  </script>
+  <script src="nova-player.js"></script>
+  <script src="nova-ui.js"></script>
+</body>
+</html>
